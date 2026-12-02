@@ -622,3 +622,13 @@ fn test_global_setter() {
     ctx.set_global("a", "a").unwrap();
     ctx.eval("a + 1").unwrap();
 }
+
+#[test]
+fn test_invalid_utf8_string() {
+    let c = Context::new().unwrap();
+    let res = c.eval("String.fromCharCode(0xD800)");
+    assert!(matches!(
+        res,
+        Err(ExecutionError::Conversion(ValueError::InvalidString(_)))
+    ));
+}

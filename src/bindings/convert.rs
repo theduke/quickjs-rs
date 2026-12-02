@@ -408,15 +408,15 @@ pub(super) fn deserialize_value(
 
             let cstr = unsafe { std::ffi::CStr::from_ptr(ptr) };
 
-            let s = cstr
-                .to_str()
-                .map_err(ValueError::InvalidString)?
-                .to_string();
-
+            let res = match cstr.to_str(){
+                Ok(s) => {
+                    Ok(JsValue::String(s.to_string()))
+                },
+                Err(err) => Err(ValueError::InvalidString(err)),
+            };
             // Free the c string.
             unsafe { q::JS_FreeCString(context, ptr) };
-
-            Ok(JsValue::String(s))
+            res
         }
         // Object.
         TAG_OBJECT => {
